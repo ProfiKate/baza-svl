@@ -26,6 +26,9 @@ try {
   });
 } catch (e) {}
 
+// ===== Active nav link on scroll =====
+const sections = document.querySelectorAll('section[id]');
+
 // ===== Header scroll =====
 const header = document.getElementById('header');
 const onScroll = () => {
@@ -35,8 +38,6 @@ const onScroll = () => {
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-// ===== Active nav link on scroll =====
-const sections = document.querySelectorAll('section[id]');
 function highlightNav() {
   const scrollY = window.scrollY + 100;
   sections.forEach(section => {
@@ -60,6 +61,39 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     window.scrollTo({ top: target.offsetTop - offset, behavior: 'smooth' });
   });
 });
+
+// ===== Infrastructure map =====
+(function () {
+  const map  = document.getElementById('infraMap');
+  const list = document.getElementById('infraList');
+  if (!map || !list) return;
+  const zones = map.querySelectorAll('.infra-zone');
+  const cards = list.querySelectorAll('.infra-card');
+  let locked = null;
+
+  function setZone(id) {
+    map.classList.toggle('has-active', !!id);
+    list.classList.toggle('has-active', !!id);
+    map.classList.toggle('is-site', id === 'site');
+    zones.forEach(z => z.classList.toggle('is-active', z.dataset.zone === id));
+    cards.forEach(c => c.classList.toggle('is-active', c.dataset.zone === id));
+  }
+
+  function bind(el, id) {
+    el.addEventListener('mouseenter', () => { if (!locked) setZone(id); });
+    el.addEventListener('mouseleave', () => { if (!locked) setZone(null); });
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      locked = locked === id ? null : id;
+      setZone(locked);
+    });
+  }
+
+  zones.forEach(z => bind(z, z.dataset.zone));
+  cards.forEach(c => bind(c, c.dataset.zone));
+  map.querySelectorAll('.infra-site').forEach(g => bind(g, 'site'));
+  document.addEventListener('click', () => { locked = null; setZone(null); });
+})();
 
 // ===== Contact form =====
 function handleFormSubmit() {
